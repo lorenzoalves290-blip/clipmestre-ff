@@ -1,15 +1,12 @@
 services:
   - type: web
-    name: clipmestre-api
+    name: clipmestre-ai
     runtime: docker
     plan: free
-    region: ohio
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     envVars:
-      - key: PORT
-        value: "4000"
       - key: DATABASE_URL
         value: "file:./dev.db"
       - key: JWT_SECRET
@@ -23,14 +20,4 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_REDIRECT_URI
-        value: https://clipmestre-api.onrender.com/api/youtube/callback
-  - type: web
-    name: clipmestre-ai
-    runtime: static
-    plan: free
-    buildCommand: npm install && npm run build
-    staticPublishPath: ./dist
-    rootDir: frontend
-    envVars:
-      - key: VITE_API_URL
-        value: https://clipmestre-api.onrender.com
+        value: https://clipmestre-ai.onrender.com/api/youtube/callback
