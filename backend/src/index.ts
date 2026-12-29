@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import path from 'node:path';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import dashboardRoutes from './routes/dashboard.js';
@@ -31,6 +32,11 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/thumbnails', thumbnailsRoutes);
 app.use('/api/youtube', youtubeRoutes);
 app.use('/api/settings', settingsRoutes);
+
+// Serve o frontend compilado pelo mesmo serviço da API.
+const publicDir = path.resolve(process.cwd(), 'public');
+app.use(express.static(publicDir));
+app.get('*', (_req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 
 app.listen(PORT, () => {
   console.log(`🚀 CLIPMESTRE AI Backend rodando em http://localhost:${PORT}`);
