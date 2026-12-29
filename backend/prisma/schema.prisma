@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String   @id @default(cuid())
+  name                String
+  email               String   @unique
+  passwordHash        String
+  defaultLanguage     String   @default("pt")
+  defaultPrivacy      String   @default("private")
+  subtitleColor       String   @default("#FFFFFF")
+  googleAccessToken   String?
+  googleRefreshToken  String?
+  googleTokenExpiry   DateTime?
+  googleEmail         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  projects     Project[]
+  videos       Video[]
+  seoPacks     SeoPack[]
+  thumbnails   Thumbnail[]
+  publications YouTubePublication[]
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  topic     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  videos     Video[]
+  seoPacks   SeoPack[]
+  thumbnails Thumbnail[]
+}
+
+model Video {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId         String?
+  project           Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  title             String
+  originalName      String
+  originalPath      String
+  processedPath     String?
+  musicPath         String?
+  status            String   @default("uploaded") // uploaded | processing | ready | error
+  errorMessage      String?
+  durationSec       Float?
+  processedDuration Float?
+  silenceRemovedSec Float?
+  transcriptSrt     String?
+  optionsJson       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  publications YouTubePublication[]
+}
+
+model SeoPack {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId    String?
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  topic        String
+  titlesJson   String
+  description  String
+  hashtagsJson String
+  tagsJson     String
+  keywordsJson String
+  createdAt    DateTime @default(now())
+}
+
+model Thumbnail {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  titleText   String
+  style       String
+  prompt      String?
+  filePath    String
+  createdAt   DateTime @default(now())
+
+  publications YouTubePublication[]
+}
+
+model YouTubePublication {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  videoId        String?
+  video          Video?     @relation(fields: [videoId], references: [id], onDelete: SetNull)
+  thumbnailId    String?
+  thumbnail      Thumbnail? @relation(fields: [thumbnailId], references: [id], onDelete: SetNull)
+  channelId      String
+  channelTitle   String
+  youtubeVideoId String
+  title          String
+  description    String
+  tagsJson       String
+  privacyStatus  String
+  scheduledAt    DateTime?
+  status         String     @default("uploaded")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
